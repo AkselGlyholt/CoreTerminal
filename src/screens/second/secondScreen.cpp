@@ -23,9 +23,9 @@ struct ParamField
 };
 
 static ParamField PARAMS[] = {
-    {"FREKVENS", "Hz", "0000", "1234", false},
-    {"STRØM", "A", "0000", "1234", false},
-    {"SPÆNDING", "V", "0000", "1234", false},
+    {"FREKVENS", "Hz", "0000", "0000", false},
+    {"STRØM", "A", "0000", "0000", false},
+    {"SPÆNDING", "V", "0000", "0000", false},
 };
 static const int PARAM_COUNT = sizeof(PARAMS) / sizeof(PARAMS[0]);
 

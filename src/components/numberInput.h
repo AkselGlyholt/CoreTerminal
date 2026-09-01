@@ -28,22 +28,25 @@
  *   number_input_set_solved(in, true);     // tint it green - code matched
  * ------------------------------------------------------------------ */
 
-#define NUMBER_INPUT_DIGITS 4
+#define NUMBER_INPUT_MAX_DIGITS 8
 
 struct NumberInput {
     lv_obj_t *root;
-    lv_obj_t *digits[NUMBER_INPUT_DIGITS];
+    lv_obj_t *digits[NUMBER_INPUT_MAX_DIGITS];
+    int32_t   digitCount;
     int32_t   value;
 };
 
 struct NumberInputConfig {
-    int32_t     x     = 0;
-    int32_t     y     = 0;
-    int32_t     w     = 400;
-    int32_t     h     = 100;
-    const char *label = "";
-    const char *unit  = "";
-    int32_t     value = 0;   /* 0..9999 */
+    int32_t     x          = 0;
+    int32_t     y          = 0;
+    int32_t     w          = 400;
+    int32_t     h          = 100;
+    const char *label      = "";
+    const char *unit       = "";
+    int32_t     value      = 0;   /* 0..(10^digitCount - 1) */
+    int32_t     digitCount = 4;   /* <= NUMBER_INPUT_MAX_DIGITS */
+    int32_t     digitW     = 46;  /* width of one digit cell - shrink for wider codes */
 };
 
 NumberInput *create_number_input(lv_obj_t *parent, NumberInputConfig cfg);

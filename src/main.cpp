@@ -115,6 +115,10 @@ void loop()
                     lv_scr_load(thirdScreen);
                 }
             }
+            else if (advancedToThirdScreen)
+            {
+                passKeypadInputToThirdScreen(key);
+            }
         }
 
         if (advancedToThirdScreen)

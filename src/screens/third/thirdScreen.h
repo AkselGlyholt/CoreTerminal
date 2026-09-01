@@ -8,6 +8,11 @@ extern lv_obj_t *thirdScreen;
 
 void buildThirdScreen();
 
+/* Routes a keypad digit into whichever sequence field is currently
+ * selected. Combo-lock style, like passKeypadInputToParameterScreen() -
+ * ignores non-digit keys and does nothing once both fields are solved. */
+void passKeypadInputToThirdScreen(char key);
+
 /* Configures the shift-register pins that drive the phase 3 LED chase.
  * Call once from setup(), before thirdScreen_stepLeds() ever runs. */
 void thirdScreen_initLeds();

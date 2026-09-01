@@ -6,10 +6,10 @@
 
 static void number_input_render(NumberInput *in)
 {
-    char buf[NUMBER_INPUT_DIGITS + 1];
-    snprintf(buf, sizeof(buf), "%0*d", NUMBER_INPUT_DIGITS, (int)in->value);
+    char buf[NUMBER_INPUT_MAX_DIGITS + 1];
+    snprintf(buf, sizeof(buf), "%0*d", (int)in->digitCount, (int)in->value);
 
-    for (int i = 0; i < NUMBER_INPUT_DIGITS; i++) {
+    for (int i = 0; i < in->digitCount; i++) {
         const char d[2] = { buf[i], '\0' };
         lv_label_set_text(in->digits[i], d);
     }
@@ -18,6 +18,7 @@ static void number_input_render(NumberInput *in)
 NumberInput *create_number_input(lv_obj_t *parent, NumberInputConfig cfg)
 {
     NumberInput *in = new NumberInput();
+    in->digitCount = cfg.digitCount;
     in->value = cfg.value;
 
     PanelConfig rc;
@@ -46,9 +47,9 @@ NumberInput *create_number_input(lv_obj_t *parent, NumberInputConfig cfg)
     lv_obj_set_flex_flow(cells, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_column(cells, 6, 0);
 
-    for (int i = 0; i < NUMBER_INPUT_DIGITS; i++) {
+    for (int i = 0; i < cfg.digitCount; i++) {
         PanelConfig cc;
-        cc.w      = 46;
+        cc.w      = cfg.digitW;
         cc.h      = 60;
         cc.tone   = PANEL_DEEP;
         cc.radius = RAD_INSET;
@@ -68,8 +69,12 @@ NumberInput *create_number_input(lv_obj_t *parent, NumberInputConfig cfg)
 
 void number_input_set_value(NumberInput *in, int32_t value)
 {
+    int32_t max = 1;
+    for (int i = 0; i < in->digitCount; i++) max *= 10;
+    max -= 1;
+
     if (value < 0) value = 0;
-    if (value > 9999) value = 9999;
+    if (value > max) value = max;
     in->value = value;
     number_input_render(in);
 }
@@ -84,7 +89,7 @@ void number_input_set_selected(NumberInput *in, bool selected)
 void number_input_set_solved(NumberInput *in, bool solved)
 {
     panel_set_tone(in->root, solved ? PANEL_OK : PANEL_NEUTRAL);
-    for (int i = 0; i < NUMBER_INPUT_DIGITS; i++) {
+    for (int i = 0; i < in->digitCount; i++) {
         lv_obj_set_style_text_color(in->digits[i],
             lv_color_hex(solved ? COL_GREEN : COL_CYAN), 0);
     }
