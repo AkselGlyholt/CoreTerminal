@@ -73,3 +73,19 @@ void number_input_set_value(NumberInput *in, int32_t value)
     in->value = value;
     number_input_render(in);
 }
+
+void number_input_set_selected(NumberInput *in, bool selected)
+{
+    lv_obj_set_style_outline_width(in->root, selected ? 2 : 0, 0);
+    lv_obj_set_style_outline_color(in->root, lv_color_hex(COL_CYAN_BRIGHT), 0);
+    lv_obj_set_style_outline_pad(in->root, 2, 0);
+}
+
+void number_input_set_solved(NumberInput *in, bool solved)
+{
+    panel_set_tone(in->root, solved ? PANEL_OK : PANEL_NEUTRAL);
+    for (int i = 0; i < NUMBER_INPUT_DIGITS; i++) {
+        lv_obj_set_style_text_color(in->digits[i],
+            lv_color_hex(solved ? COL_GREEN : COL_CYAN), 0);
+    }
+}

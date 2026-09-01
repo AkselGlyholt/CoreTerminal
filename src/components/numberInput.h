@@ -6,8 +6,10 @@
 /* ------------------------------------------------------------------
  * A labelled row: NAME  [0][0][0][0]  UNIT
  *
- * Purely a readout for now - nothing wires a keypad to it yet, so
- * number_input_set_value() is the only way the digits change.
+ * Purely a readout - it has no keypad logic of its own. The caller (see
+ * secondScreen.cpp) tracks which row is selected and whether its code
+ * matches the target, and drives this component's digits/outline/tone
+ * accordingly.
  *
  * Usage:
  *
@@ -22,6 +24,8 @@
  *   NumberInput *in = create_number_input(parent, cfg);
  *
  *   number_input_set_value(in, 1337);
+ *   number_input_set_selected(in, true);   // outline it - awaiting input
+ *   number_input_set_solved(in, true);     // tint it green - code matched
  * ------------------------------------------------------------------ */
 
 #define NUMBER_INPUT_DIGITS 4
@@ -45,5 +49,11 @@ struct NumberInputConfig {
 NumberInput *create_number_input(lv_obj_t *parent, NumberInputConfig cfg);
 
 void number_input_set_value(NumberInput *in, int32_t value);
+
+/* Outline the row to mark it as the one currently receiving keypad input. */
+void number_input_set_selected(NumberInput *in, bool selected);
+
+/* Retint the row once its code matches the target. */
+void number_input_set_solved(NumberInput *in, bool solved);
 
 #endif /* COMPONENT_NUMBER_INPUT_H */

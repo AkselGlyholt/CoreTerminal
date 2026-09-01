@@ -1,6 +1,8 @@
 #ifndef THEME_TOKENS_H
 #define THEME_TOKENS_H
 
+#include "theme/fonts_da.h"
+
 /* ------------------------------------------------------------------
  * Raw design tokens. No lv_style_t objects live here - only values.
  * Each component builds its own styles from these.
@@ -90,14 +92,16 @@
 #define CONTENT_W     (SCREEN_W - (2 * EDGE) - SIDEBAR_W - GAP)
 
 /* ---- Fonts ----
- * Enable each of these in lv_conf.h before building:
- *   LV_FONT_MONTSERRAT_10 / _12 / _14 / _16 / _20 / _28
+ * FONT_XS..FONT_XL are the Danish-glyph Montserrat rebuilds declared in
+ * fonts_da.h (ASCII + icons + AEOEAA/aeoeaa - see that header for why).
+ * FONT_VALUE stays the plain lv_font_montserrat_28 since it only ever
+ * draws digits; enable LV_FONT_MONTSERRAT_28 in lv_conf.h before building.
  */
-#define FONT_XS       &lv_font_montserrat_10
-#define FONT_SM       &lv_font_montserrat_12
-#define FONT_MD       &lv_font_montserrat_14
-#define FONT_LG       &lv_font_montserrat_16
-#define FONT_XL       &lv_font_montserrat_20
+#define FONT_XS       &lv_font_montserrat_10_da
+#define FONT_SM       &lv_font_montserrat_12_da
+#define FONT_MD       &lv_font_montserrat_14_da
+#define FONT_LG       &lv_font_montserrat_16_da
+#define FONT_XL       &lv_font_montserrat_20_da
 #define FONT_VALUE    &lv_font_montserrat_28
 
 #endif /* THEME_TOKENS_H */

@@ -45,7 +45,7 @@ static void build_top_bar(Shell* sh, ShellConfig cfg)
     lv_obj_t* t1 = create_text(id, "REAKTOR KONTROLTERMINAL", FONT_SM, COL_TEXT);
     lv_obj_align(t1, LV_ALIGN_LEFT_MID, 8, -8);
 
-    lv_obj_t* t2 = create_text(id, "SYSTEMGRAENSEFLADE v2.4.1", FONT_XS, COL_TEXT_FAINT);
+    lv_obj_t* t2 = create_text(id, "SYSTEMGRÆNSEFLADE v2.4.1", FONT_XS, COL_TEXT_FAINT);
     lv_obj_align(t2, LV_ALIGN_LEFT_MID, 8, 8);
 
     /* --- Phase banner (centre) --- */
@@ -88,7 +88,7 @@ static void build_top_bar(Shell* sh, ShellConfig cfg)
     lv_obj_align(sh->statusTitle, LV_ALIGN_LEFT_MID, 32, -8);
 
     sh->statusSub = create_text(sh->statusPanel,
-                                "OEJEBLIKKELIG STABILISERING KRAEVES", FONT_XS, COL_RED_DIM);
+                                "ØJEBLIKKELIG STABILISERING KRÆVES", FONT_XS, COL_RED_DIM);
     lv_obj_align(sh->statusSub, LV_ALIGN_LEFT_MID, 32, 8);
 }
 

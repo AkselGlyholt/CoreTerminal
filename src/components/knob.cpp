@@ -280,7 +280,7 @@ Knob *create_knob(lv_obj_t *parent, KnobConfig cfg)
 
     knob_layout_readout(k);
 
-    k->caption = create_text(k->readout, "NUVAERENDE", FONT_XS, COL_CYAN_DIM);
+    k->caption = create_text(k->readout, "NUVÆRENDE", FONT_XS, COL_CYAN_DIM);
     lv_obj_align(k->caption, LV_ALIGN_BOTTOM_MID, 0, 0);
 
     return k;

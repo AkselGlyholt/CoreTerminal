@@ -15,12 +15,13 @@ lv_obj_t* alignmentScreen = nullptr;
 /* --- Puzzle definition --------------------------------------------
  * Each coil resonates over its own realistic band, so ranges and
  * targets differ per coil rather than sharing one 0..360 scale. */
-struct Coil {
+struct Coil
+{
     int32_t min, max, target, start;
 };
 
 static const Coil COILS[] = {
-    { 20,  80,  50,  35},
+    {20, 80, 50, 35},
     {100, 400, 250, 340},
     {300, 900, 600, 480},
 };
@@ -89,12 +90,13 @@ static void recalculate()
         const float alignment = coil_alignment(v, COILS[i].target, COILS[i].min, COILS[i].max);
         sum += alignment;
 
-        const int32_t off = v > COILS[i].target ? v - COILS[i].target
-                                                : COILS[i].target - v;
+        const int32_t off = v > COILS[i].target
+                                ? v - COILS[i].target
+                                : COILS[i].target - v;
         const bool tight = off <= COIL_TOL[i];
         if (!tight) allTight = false;
 
-        knob_set_aligned(knobs[i], tight, tight ? "JUSTERET" : "NUVAERENDE");
+        knob_set_aligned(knobs[i], tight, tight ? "JUSTERET" : "NUVÆRENDE");
     }
 
     float pitch = sum / (float)COIL_COUNT;
@@ -170,11 +172,16 @@ void alignmentScreen_setKnobFromPot(int idx, int32_t rawAdc)
     const int32_t hiGuard = POT_RAW_MAX - POT_DEADBAND;
 
     int32_t v;
-    if (rawAdc <= loGuard) {
+    if (rawAdc <= loGuard)
+    {
         v = COILS[idx].min;
-    } else if (rawAdc >= hiGuard) {
+    }
+    else if (rawAdc >= hiGuard)
+    {
         v = COILS[idx].max;
-    } else {
+    }
+    else
+    {
         v = COILS[idx].min +
             ((rawAdc - loGuard) * (COILS[idx].max - COILS[idx].min)) / (hiGuard - loGuard);
     }
@@ -209,11 +216,11 @@ static void build_success_modal()
     lv_obj_t* icon = create_text(modal, LV_SYMBOL_OK, FONT_XL, COL_GREEN);
     lv_obj_align(icon, LV_ALIGN_TOP_MID, 0, 4);
 
-    lv_obj_t* title = create_text(modal, "JUSTERING FULDFOERT", FONT_LG, COL_GREEN);
+    lv_obj_t* title = create_text(modal, "JUSTERING FULDFØRT", FONT_LG, COL_GREEN);
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 40);
 
     lv_obj_t* body = create_text(modal,
-                                 "TRYK A PAA TALTASTATURET FOR AT FORTSAETTE",
+                                 "TRYK A PÅ TALTASTATURET FOR AT FORTSÆTTE",
                                  FONT_SM, COL_TEXT);
     lv_obj_set_width(body, mc.w - 40);
     lv_obj_set_style_text_align(body, LV_TEXT_ALIGN_CENTER, 0);
@@ -232,13 +239,13 @@ static void enter_success_state()
      * check), so stop it here rather than just skipping future calls. */
     tone_stop();
 
-    shell_set_phase(shell, "FASE 1 FULDFOERT", "EFFEKTJUSTERING OPNAAET", true);
+    shell_set_phase(shell, "FASE 1 FULDFØRT", "EFFEKTJUSTERING OPNÅET", true);
     shell_set_core_status(shell, "KERNESTATUS: KRITISK",
                           "GENOPRETNING I GANG", true);
     shell_set_stability(shell, 42, true, "KERNESTABILITET",
                         "STABILISERING I GANG");
-    shell_set_phase_lock(shell, true, "FASE 2 LAAST OP",
-                         "FORTSAET TIL KERNEPARAMETRE");
+    shell_set_phase_lock(shell, true, "FASE 2 LÅST OP",
+                         "FORTSÆT TIL KERNEPARAMETRE");
 
     /* With the instruction header gone, the strip is the only in-body
      * success cue left - everything else now reads from the shell. */
@@ -249,7 +256,8 @@ static void enter_success_state()
 
 void buildAlignmentScreen()
 {
-    for (int i = 0; i < COIL_COUNT; i++) {
+    for (int i = 0; i < COIL_COUNT; i++)
+    {
         COIL_TOL[i] = coil_tolerance(COILS[i].min, COILS[i].max);
     }
 
@@ -258,8 +266,8 @@ void buildAlignmentScreen()
     ShellConfig sc;
     sc.phaseTitle = "FASE 1: EFFEKTJUSTERING";
     sc.phaseSub = nullptr;
-    sc.lockTitle = "FASE 2 LAAST";
-    sc.lockSub = "JUSTERING PAAKRAEVET";
+    sc.lockTitle = "FASE 2 LÅST";
+    sc.lockSub = "JUSTERING PÅKRÆVET";
     shell = shell_create(alignmentScreen, sc);
 
     lv_obj_t* body = shell->content;
@@ -329,8 +337,8 @@ void buildAlignmentScreen()
     lv_obj_align(stripLeft, LV_ALIGN_LEFT_MID, 24, 0);
 
     lv_obj_t* stripRight = create_text(statusStrip,
-                             "ALLE SPOLER JUSTERET INDEN FOR OPTIMALT OMRAADE",
-                             FONT_XS, COL_GREEN_DIM);
+                                       "ALLE SPOLER JUSTERET INDEN FOR OPTIMALT OMRÅDE",
+                                       FONT_XS, COL_GREEN_DIM);
     lv_obj_align(stripRight, LV_ALIGN_RIGHT_MID, -8, 0);
 
     /* Seed the initial tone and stability from the starting knob values. */
