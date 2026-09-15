@@ -29,6 +29,9 @@ static void lvgl_log_print(lv_log_level_t level, const char* buf)
 }
 #endif
 
+// TODO: Setup the Electronic Lock. Is currently setup on Pin 10.
+// Is simply done by setting digitalWrite(10, HIGH/LOW)
+
 void setup()
 {
     if (Display.begin() != 0)
