@@ -4,11 +4,16 @@
 #include "components/panel.h"
 #include "components/knob.h"
 #include "components/waveform.h"
+#include "screens/alignment/alignmentMath.h"
 #include "theme/tokens.h"
-#include "util/math.h"
 #include "audio/tone.h"
 
 #include <cmath>
+
+#ifdef ARDUINO
+#include <Arduino.h>
+#include "input/pots.h"
+#endif
 
 lv_obj_t* alignmentScreen = nullptr;
 
@@ -27,10 +32,8 @@ static const Coil COILS[] = {
 };
 static const int COIL_COUNT = sizeof(COILS) / sizeof(COILS[0]);
 
-#define ALIGN_TOLERANCE_FRAC   (4.0f / 360.0f)   /* fraction of a coil's own sweep */
-
 /* The "in range" window in value units, computed once per coil (see
- * buildAlignmentScreen) since it depends only on the constants above. */
+ * buildAlignmentScreen) from coil_tolerance() in alignmentMath. */
 static int32_t COIL_TOL[COIL_COUNT];
 
 /* Audible feedback on pin 2: the further off, the lower the hum; dead-on
@@ -53,24 +56,6 @@ static bool solved = false;
  * tolerance again, which would otherwise let a stray A press silently do
  * nothing while the modal is still on screen telling the user to press it. */
 static bool succeeded = false;
-
-/* 0.0 (opposite ends of the sweep) .. 1.0 (exact) for one coil. */
-static float coil_alignment(int32_t current, int32_t target, int32_t lo, int32_t hi)
-{
-    const float d = fabsf(value_frac(current, lo, hi) - value_frac(target, lo, hi));
-    return 1.0f - d;
-}
-
-/* The "in range" window in value units, never narrower than one step of the
- * dial. The arc reports whole numbers, and coil 0 only spans 60, so applying
- * the fraction alone rounds to less than 1 and demands an exact hit that no
- * amount of dragging reliably lands. Coils 1 and 2 are wide enough that the
- * fraction already exceeds a step, so this only rescues the narrow one. */
-static int32_t coil_tolerance(int32_t lo, int32_t hi)
-{
-    const int32_t t = (int32_t)lroundf(ALIGN_TOLERANCE_FRAC * (float)(hi - lo));
-    return t < 1 ? 1 : t;
-}
 
 static void enter_success_state();
 
@@ -107,8 +92,7 @@ static void recalculate()
 
     waveform_set_pitch(resonance, pitch);
 
-    const unsigned int toneFreq = (unsigned int)lroundf(
-        TONE_FREQ_MIN + (TONE_FREQ_MAX - TONE_FREQ_MIN) * pitch);
+    const unsigned int toneFreq = pitch_to_tone_freq(pitch, TONE_FREQ_MIN, TONE_FREQ_MAX);
 
     /* Once succeeded latches, leave the tone off for good - without this
      * guard, pot jitter that nudges the (already tight) coils to a
@@ -122,7 +106,7 @@ static void recalculate()
     }
 
     /* Core stability tracks the tone: 18% floor, 42% once resonant. */
-    const int stabPct = 18 + (int)(pitch * 24.0f);
+    const int stabPct = pitch_to_stability_pct(pitch, 18, 24);
 
     if (allTight && !solved)
     {
@@ -147,44 +131,11 @@ static void on_knob_change(lv_event_t* e)
     recalculate();
 }
 
-/* A pot's physical end-stops rarely land exactly on 0/1023 - wiring and
- * component tolerance eat a few counts off each end. A fixed deadband at
- * each raw extreme absorbs that: anything inside it snaps to the coil's
- * min/max instead of requiring an exact hit on 0/1023.
- *
- * This used to be learned live (each coil's raw range widened as the knob
- * visited its true extremes), but that made every sample that set a new
- * min/max snap the mapping to that min/max right then - since the
- * guard margin was a percentage of the learned span, and the current
- * sample is by construction at the edge of that span right after it
- * updates it. In practice the knob banged between its two ends and only
- * settled into a smooth 1:1 mapping once the pot had been turned through
- * its full physical travel at least once. A fixed range has no such
- * ritual: it's correct from the very first sample. */
-#define POT_RAW_MAX  1023  /* analogRead() default resolution is 10-bit */
-#define POT_DEADBAND 40    /* ~4% of full scale, absorbed at each end */
-
 void alignmentScreen_setKnobFromPot(int idx, int32_t rawAdc)
 {
     if (idx < 0 || idx >= COIL_COUNT) return;
 
-    const int32_t loGuard = POT_DEADBAND;
-    const int32_t hiGuard = POT_RAW_MAX - POT_DEADBAND;
-
-    int32_t v;
-    if (rawAdc <= loGuard)
-    {
-        v = COILS[idx].min;
-    }
-    else if (rawAdc >= hiGuard)
-    {
-        v = COILS[idx].max;
-    }
-    else
-    {
-        v = COILS[idx].min +
-            ((rawAdc - loGuard) * (COILS[idx].max - COILS[idx].min)) / (hiGuard - loGuard);
-    }
+    const int32_t v = pot_raw_to_value(rawAdc, COILS[idx].min, COILS[idx].max);
 
     /* Skip redundant redraws when ADC noise doesn't move the mapped value. */
     if (v == knob_get_value(knobs[idx])) return;
@@ -344,3 +295,29 @@ void buildAlignmentScreen()
     /* Seed the initial tone and stability from the starting knob values. */
     recalculate();
 }
+
+/* ARDUINO is only defined on the real firmware build (see platformio.ini's
+ * -DARDUINO=... for env:giga_r1_m7) - the sim env is a native/SDL build with
+ * no pots wired up, so it drives the knobs from simulated keys instead (see
+ * sim/main_sim.cpp) and this is a no-op there. */
+#ifdef ARDUINO
+
+void alignmentScreen_update(uint32_t now)
+{
+    /* Poll every 20ms rather than every lv_timer_handler() tick - the dial
+     * still tracks the knob smoothly but knob_set_value()/recalculate()
+     * aren't rerun on every single frame. */
+    static uint32_t lastPotMs = 0;
+    if (now - lastPotMs < 20) return;
+    lastPotMs = now;
+
+    alignmentScreen_setKnobFromPot(0, readPotAveraged(A0));
+    alignmentScreen_setKnobFromPot(1, readPotAveraged(A1));
+    alignmentScreen_setKnobFromPot(2, readPotAveraged(A2));
+}
+
+#else
+
+void alignmentScreen_update(uint32_t) {}
+
+#endif

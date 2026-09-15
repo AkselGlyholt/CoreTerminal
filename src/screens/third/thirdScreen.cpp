@@ -5,11 +5,9 @@
 #include <string>
 
 #include "components/numberInput.h"
+#include "hardware/leds.h"
 #include "theme/tokens.h"
-
-#ifdef ARDUINO
-#include <Arduino.h>
-#endif
+#include "util/comboLock.h"
 
 lv_obj_t* thirdScreen = nullptr;
 static Shell* shell = nullptr;
@@ -51,8 +49,7 @@ enum class LedPhase { Blink, Chase };
 static_assert(LED_SEQUENCE_LEN <= NUMBER_INPUT_MAX_DIGITS,
              "LED_SEQUENCE must fit in one NumberInput row");
 
-static std::string currentCode(LED_SEQUENCE_LEN, '0');
-static std::string targetCode;
+static ComboLock sequenceLock;
 static NumberInput* sequenceInput = nullptr;
 
 /* Gates the LED freeze in thirdScreen_stepLeds() below - once true, the
@@ -61,15 +58,10 @@ static bool puzzleSolved = false;
 
 void passKeypadInputToThirdScreen(char key)
 {
-    if (puzzleSolved) return;
-    if (key < '0' || key > '9') return;
+    if (!combo_lock_enter_digit(sequenceLock, key)) return;
+    number_input_set_value(sequenceInput, atoi(sequenceLock.current.c_str()));
 
-    /* Combo-lock style entry: each new digit enters on the right, the
-     * oldest one falls off the left. */
-    currentCode = currentCode.substr(1) + key;
-    number_input_set_value(sequenceInput, atoi(currentCode.c_str()));
-
-    if (currentCode == targetCode)
+    if (sequenceLock.solved)
     {
         puzzleSolved = true;
         number_input_set_solved(sequenceInput, true);
@@ -82,35 +74,9 @@ void passKeypadInputToThirdScreen(char key)
     }
 }
 
-/* ARDUINO is only defined on the real firmware build (see platformio.ini's
- * -DARDUINO=... for env:giga_r1_m7) - the sim env is a native/SDL build with
- * no shift register wired up, so these two functions are no-ops there. */
-#ifdef ARDUINO
-
-static const int dataPin = 7;
-static const int clockPin = 5;
-static const int latchPin = 6;
-
-static uint8_t leds = 0;
-
-static void writeLeds()
-{
-    digitalWrite(latchPin, LOW);
-    shiftOut(dataPin, clockPin, MSBFIRST, leds);
-    digitalWrite(latchPin, HIGH);
-}
-
 void thirdScreen_initLeds()
 {
-    pinMode(dataPin, OUTPUT);
-    pinMode(clockPin, OUTPUT);
-    pinMode(latchPin, OUTPUT);
-
-    /* The 595's outputs are undefined until the first shiftOut/latch, so
-     * without this every LED is garbage before the chase below ever
-     * touches it. */
-    leds = 0;
-    writeLeds();
+    leds_init();
 }
 
 void thirdScreen_stepLeds(uint32_t now)
@@ -123,8 +89,7 @@ void thirdScreen_stepLeds(uint32_t now)
     {
         if (!litSolid)
         {
-            leds = ALL_LEDS_MASK;
-            writeLeds();
+            leds_write(ALL_LEDS_MASK);
             litSolid = true;
         }
         return;
@@ -142,8 +107,7 @@ void thirdScreen_stepLeds(uint32_t now)
     if (phase == LedPhase::Blink)
     {
         /* Even half-steps (0, 2, 4...) are "on", odd are "off". */
-        leds = (blinkHalfStep % 2 == 0) ? ALL_LEDS_MASK : 0;
-        writeLeds();
+        leds_write((blinkHalfStep % 2 == 0) ? ALL_LEDS_MASK : 0);
 
         blinkHalfStep++;
         if (blinkHalfStep >= BLINK_HALF_STEPS)
@@ -155,10 +119,7 @@ void thirdScreen_stepLeds(uint32_t now)
         return;
     }
 
-    /* Assignment (not |=) is what keeps this to a single lit LED - each
-     * step replaces the previous one instead of adding to it. */
-    leds = 1 << LED_SEQUENCE[seqIndex];
-    writeLeds();
+    leds_write(1 << LED_SEQUENCE[seqIndex]);
 
     seqIndex++;
     if (seqIndex >= LED_SEQUENCE_LEN)
@@ -168,13 +129,6 @@ void thirdScreen_stepLeds(uint32_t now)
         blinkHalfStep = 0;
     }
 }
-
-#else
-
-void thirdScreen_initLeds() {}
-void thirdScreen_stepLeds(uint32_t) {}
-
-#endif
 
 void buildThirdScreen()
 {
@@ -196,8 +150,7 @@ void buildThirdScreen()
     }
     code[LED_SEQUENCE_LEN] = '\0';
 
-    targetCode = code;
-    currentCode.assign(LED_SEQUENCE_LEN, '0');
+    combo_lock_reset(sequenceLock, code);
     puzzleSolved = false;
 
     NumberInputConfig ic;

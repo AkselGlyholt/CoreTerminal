@@ -6,11 +6,10 @@
 #include "components/knob.h"
 #include "components/waveform.h"
 #include "components/statusItem.h"
-#include "screens/alignment/alignmentScreen.h"
-#include "screens/second/secondScreen.h"
+#include "flow/flow.h"
+#include "hardware/servo.h"
 #include "screens/third/thirdScreen.h"
 #include "theme/tokens.h"
-#include "input/pots.h"
 
 Arduino_H7_Video Display(SCREEN_W, SCREEN_H, GigaDisplayShield);
 
@@ -43,9 +42,9 @@ void setup()
     init_status_item_styles();
     init_waveform_styles();
 
-    buildAlignmentScreen();
+    flow_init();
 
-    lv_scr_load(alignmentScreen);
+    servo_init();
 
     Serial.begin(115200);
     Serial1.begin(9600);
@@ -56,8 +55,6 @@ void setup()
     lv_log_register_print_cb(lvgl_log_print);
 #endif
 
-
-
     uiReady = true;
 }
 
@@ -65,66 +62,13 @@ void loop()
 {
     if (uiReady)
     {
-        /* One-way gates: each only fires once, on the first opportunity
-         * after its screen's puzzle succeeds, so a later dropout or repeat
-         * input can't re-trigger or double-navigate. Kept at loop() scope
-         * (rather than nested in the blocks that set them) since the LED
-         * chase below also needs to know whether phase 3 is current. */
-        static bool advancedToSecondScreen = false;
-        static bool advancedToThirdScreen = false;
-
-        /* Poll every 20ms rather than every lv_timer_handler() tick - the
-         * dial still tracks the knob smoothly but knob_set_value()/
-         * recalculate() aren't rerun on every single frame. */
-        static uint32_t lastPotMs = 0;
-        const uint32_t now = millis();
-        if (now - lastPotMs >= 20)
-        {
-            lastPotMs = now;
-            alignmentScreen_setKnobFromPot(0, readPotAveraged(A0));
-            alignmentScreen_setKnobFromPot(1, readPotAveraged(A1));
-            alignmentScreen_setKnobFromPot(2, readPotAveraged(A2));
-        }
-
         if (Serial1.available())
         {
-            char key = Serial1.read();
-
-            /* Built lazily here, not up front in setup(), so its Shell
-             * picks up the reactor's real stability at hand-off time
-             * instead of the cold-boot default that was current back at
-             * setup(). */
-            if (key == 'A' && alignmentScreen_isSucceeded() && !advancedToSecondScreen)
-            {
-                advancedToSecondScreen = true;
-                buildSecondScreen();
-                lv_scr_load(secondScreen);
-            }
-            else if (advancedToSecondScreen && !advancedToThirdScreen)
-            {
-                passKeypadInputToParameterScreen(key);
-
-                /* No "press A" prompt on this screen (unlike phase 1's
-                 * success modal) - the last correct digit advances on its
-                 * own instead of waiting on a keypress nothing tells the
-                 * user to make. */
-                if (secondScreen_isSucceeded())
-                {
-                    advancedToThirdScreen = true;
-                    buildThirdScreen();
-                    lv_scr_load(thirdScreen);
-                }
-            }
-            else if (advancedToThirdScreen)
-            {
-                passKeypadInputToThirdScreen(key);
-            }
+            flow_handle_key(Serial1.read());
         }
 
-        if (advancedToThirdScreen)
-        {
-            thirdScreen_stepLeds(now);
-        }
+        flow_update(millis());
+        servo_sweepUpdate(millis());
 
         lv_timer_handler();
     }

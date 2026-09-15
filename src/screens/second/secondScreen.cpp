@@ -8,6 +8,7 @@
 #include "components/panel.h"
 #include "components/numberInput.h"
 #include "theme/tokens.h"
+#include "util/comboLock.h"
 
 lv_obj_t* secondScreen = nullptr;
 static Shell* shell = nullptr;
@@ -17,15 +18,13 @@ struct ParamField
 {
     const char* label;
     const char* unit;
-    std::string currentCode;
-    std::string targetCode;
-    bool solved;
+    ComboLock lock;
 };
 
 static ParamField PARAMS[] = {
-    {"FREKVENS", "Hz", "0000", "0000", false},
-    {"STRØM", "A", "0000", "0000", false},
-    {"SPÆNDING", "V", "0000", "0000", false},
+    {"FREKVENS", "Hz", {}},
+    {"STRØM", "A", {}},
+    {"SPÆNDING", "V", {}},
 };
 static const int PARAM_COUNT = sizeof(PARAMS) / sizeof(PARAMS[0]);
 
@@ -44,18 +43,14 @@ bool secondScreen_isSucceeded()
 void passKeypadInputToParameterScreen(char key)
 {
     if (selectedIndex >= PARAM_COUNT) return;
-    if (key < '0' || key > '9') return;
 
     ParamField& p = PARAMS[selectedIndex];
 
-    /* Combination-lock style entry: each new digit enters on the right,
-     * the oldest one falls off the left. */
-    p.currentCode = p.currentCode.substr(1) + key;
-    number_input_set_value(INPUTS[selectedIndex], atoi(p.currentCode.c_str()));
+    if (!combo_lock_enter_digit(p.lock, key)) return;
+    number_input_set_value(INPUTS[selectedIndex], atoi(p.lock.current.c_str()));
 
-    if (p.currentCode == p.targetCode)
+    if (p.lock.solved)
     {
-        p.solved = true;
         number_input_set_solved(INPUTS[selectedIndex], true);
         number_input_set_selected(INPUTS[selectedIndex], false);
 
@@ -94,6 +89,7 @@ void buildSecondScreen()
         ic.value = 0;
 
         INPUTS[i] = create_number_input(body, ic);
+        combo_lock_reset(PARAMS[i].lock, "0000");
     }
 
     selectedIndex = 0;

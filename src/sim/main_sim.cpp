@@ -7,8 +7,8 @@
 #include "components/knob.h"
 #include "components/waveform.h"
 #include "components/statusItem.h"
+#include "flow/flow.h"
 #include "screens/alignment/alignmentScreen.h"
-#include "screens/second/secondScreen.h"
 
 /* Desktop stand-in for src/main.cpp, built only by `pio run -e sim`. Same
  * setup()/loop() shape as the real sketch - the only things that differ are
@@ -44,8 +44,7 @@ static void setup()
     init_status_item_styles();
     init_waveform_styles();
 
-    buildAlignmentScreen();
-    lv_scr_load(alignmentScreen);
+    flow_init();
 
     uiReady = true;
 }
@@ -69,11 +68,12 @@ static void pollSimKeys()
         if (touched[i]) alignmentScreen_setKnobFromPot(i, simPot[i]);
     }
 
-    static bool advancedToSecondScreen = false;
-    if (keys[SDL_SCANCODE_A] && alignmentScreen_isSucceeded() && !advancedToSecondScreen) {
-        advancedToSecondScreen = true;
-        buildSecondScreen();
-        lv_scr_load(secondScreen);
+    /* flow_handle_key() is idempotent past the first successful 'A' - it's
+     * safe to call every frame the key is held rather than only on the
+     * edge. There's no keypad stand-in for phases 2/3 here, so 'A' is the
+     * only key this sim ever feeds it. */
+    if (keys[SDL_SCANCODE_A]) {
+        flow_handle_key('A');
     }
 }
 
