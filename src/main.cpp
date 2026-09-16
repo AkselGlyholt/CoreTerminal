@@ -7,7 +7,6 @@
 #include "components/waveform.h"
 #include "components/statusItem.h"
 #include "flow/flow.h"
-#include "hardware/servo.h"
 #include "hardware/lock.h"
 #include "screens/third/thirdScreen.h"
 #include "theme/tokens.h"
@@ -48,8 +47,6 @@ void setup()
 
     flow_init();
 
-    servo_init();
-
     lock_init();
 
     Serial.begin(115200);
@@ -74,7 +71,6 @@ void loop()
         }
 
         flow_update(millis());
-        servo_sweepUpdate(millis());
 
         lv_timer_handler();
     }
