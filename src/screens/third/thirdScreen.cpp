@@ -6,6 +6,7 @@
 
 #include "components/numberInput.h"
 #include "hardware/leds.h"
+#include "hardware/lock.h"
 #include "theme/tokens.h"
 #include "util/comboLock.h"
 
@@ -71,6 +72,9 @@ void passKeypadInputToThirdScreen(char key)
         shell_set_core_status(shell, "KERNESTATUS: STABIL", "REAKTOR ONLINE", false);
         shell_set_stability(shell, 100, true, "KERNESTABILITET", "FULD EFFEKT");
         shell_set_phase_lock(shell, true, "REAKTOR STABIL", "LAD DER BLIVE LYS");
+
+        // Unlock door lock
+        lock_unlock(true);
     }
 }
 
