@@ -17,21 +17,6 @@ Arduino_H7_Video Display(SCREEN_W, SCREEN_H, GigaDisplayShield);
  * draw into, so the UI is never built and loop() must not pump LVGL either. */
 static bool uiReady = false;
 
-#if LV_USE_LOG
-/* LV_ASSERT_HANDLER is a bare while(1) (see lv_conf.h) - without a log
- * sink attached, a failed assert hangs silently with no clue why. This
- * routes LVGL's own log/assert messages out over the same Serial used
- * for debug prints. */
-static void lvgl_log_print(lv_log_level_t level, const char* buf)
-{
-    (void)level;
-    Serial.println(buf);
-}
-#endif
-
-// TODO: Setup the Electronic Lock. Is currently setup on Pin 10.
-// Is simply done by setting digitalWrite(10, HIGH/LOW)
-
 void setup()
 {
     if (Display.begin() != 0)
@@ -54,10 +39,6 @@ void setup()
 
     thirdScreen_initLeds();
 
-#if LV_USE_LOG
-    lv_log_register_print_cb(lvgl_log_print);
-#endif
-
     uiReady = true;
 }
 
@@ -74,8 +55,4 @@ void loop()
 
         lv_timer_handler();
     }
-    /* Don't starve the RTOS here: the mbed core's USB event thread runs at
-     * loop()'s priority and is what turns the host's 1200bps touch into a
-     * DFU reboot. lv_timer_handler() currently yields enough; if you add
-     * blocking work to loop(), uploads are what breaks first. */
 }
