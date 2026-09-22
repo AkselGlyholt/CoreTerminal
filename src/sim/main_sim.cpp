@@ -23,9 +23,10 @@
  * hardware. So the pots need a stand-in too: Q/W/E raise coils 1-3, Z/X/C
  * lower them, read via SDL_GetKeyboardState() (a snapshot poll, not
  * SDL_PollEvent) so it doesn't steal events out of LVGL's own SDL event
- * pump. 'A' is left free to mirror main.cpp's Serial1 'A' gate - the
- * success screen's own on-screen copy says "press A", so the sim honors
- * that literally instead of binding a different key underneath it. */
+ * pump. 'A' is left free to mirror the firmware's 'A' gate off the UNO
+ * link - the success screen's own on-screen copy says "press A", so the
+ * sim honors that literally instead of binding a different key underneath
+ * it. */
 
 static bool uiReady = false;
 

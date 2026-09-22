@@ -7,6 +7,7 @@
 #include "components/waveform.h"
 #include "components/statusItem.h"
 #include "flow/flow.h"
+#include "hardware/link.h"
 #include "hardware/lock.h"
 #include "screens/third/thirdScreen.h"
 #include "theme/tokens.h"
@@ -32,10 +33,13 @@ void setup()
 
     flow_init();
 
-    lock_init();
-
     Serial.begin(115200);
-    Serial1.begin(9600);
+
+    /* link_init() first: lock_init() sends the lock's resting state over
+     * Serial1, and writing that port before begin() hard-faults. */
+    link_init();
+
+    lock_init();
 
     thirdScreen_initLeds();
 
@@ -46,9 +50,9 @@ void loop()
 {
     if (uiReady)
     {
-        if (Serial1.available())
+        for (int key = link_read(); key >= 0; key = link_read())
         {
-            flow_handle_key(Serial1.read());
+            flow_handle_key(static_cast<char>(key));
         }
 
         flow_update(millis());

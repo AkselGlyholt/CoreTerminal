@@ -5,8 +5,9 @@
 
 /* The reactor's three-phase screen sequence (alignment -> parameters ->
  * light sequence), independent of whatever's delivering keypad digits -
- * both the real firmware (Serial1, see main.cpp) and the desktop sim
- * (keyboard, see sim/main_sim.cpp) drive it through the same two calls. */
+ * both the real firmware (the keypad UNO over hardware/link.h) and the
+ * desktop sim (keyboard, see sim/main_sim.cpp) drive it through the same
+ * two calls. */
 
 /* Builds and loads the phase 1 (alignment) screen. Call once, after
  * Display.begin()/lv_init() and the component style inits. */

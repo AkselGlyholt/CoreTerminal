@@ -4,29 +4,18 @@
 
 #include "lock.h"
 
-#include <pinmode_arduino.h>
+#include "hardware/link.h"
 
-static const int pin = 10;
+/* No #ifdef ARDUINO guard here, unlike the other hardware/ modules: this one
+ * no longer touches a GIGA pin, and link_send() is already a no-op in the
+ * sim build. */
 
 void lock_init()
 {
-    pinMode(pin, OUTPUT);
-
     lock_unlock(false);
 }
 
-/**
- * Update the locks state, between unlocked and locked
- * @param state Will the lock be unlocked, yes for unlock, no for lock
- */
 void lock_unlock(bool state)
 {
-    if (state)
-    {
-        digitalWrite(pin, LOW);
-    }
-    else
-    {
-        digitalWrite(pin, HIGH);
-    }
+    link_send(state ? "LOCK:1" : "LOCK:0");
 }
