@@ -9,8 +9,9 @@
  * desktop sim (keyboard, see sim/main_sim.cpp) drive it through the same
  * two calls. */
 
-/* Builds and loads the phase 1 (alignment) screen. Call once, after
- * Display.begin()/lv_init() and the component style inits. */
+/* Builds and loads the initial screen (phase 1 normally, or the selected
+ * debug start screen). Call once after Display.begin()/lv_init() and the
+ * component style inits. */
 void flow_init();
 
 /* Routes one keypad digit (or 'A') to whichever screen/puzzle is currently

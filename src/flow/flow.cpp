@@ -44,11 +44,18 @@ static const ScreenModule MODULES[] = {
 };
 static const int MODULE_COUNT = sizeof(MODULES) / sizeof(MODULES[0]);
 
+#ifdef DEBUG_START_SCREEN
+/* Human-facing screen numbers start at 1; MODULES is zero-indexed. */
+static_assert(DEBUG_START_SCREEN >= 1 && DEBUG_START_SCREEN <= MODULE_COUNT,
+              "DEBUG_START_SCREEN must name an existing screen (1-3)");
+static int currentScreen = DEBUG_START_SCREEN - 1;
+#else
 static int currentScreen = 0;
+#endif
 
 void flow_init()
 {
-    MODULES[0].load();
+    MODULES[currentScreen].load();
 }
 
 void flow_handle_key(char key)

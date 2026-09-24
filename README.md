@@ -44,11 +44,22 @@ pio device monitor -b 115200   # open the serial monitor (Serial.begin(115200) i
 
 Plug the GIGA R1 in over USB before running `upload`. If the board doesn't enumerate, tap its reset button once to drop into the bootloader.
 
+### Start on a later screen for debugging
+
+The debug firmware currently starts on screen 2, so it can run without the potentiometers needed to solve screen 1. To change the starting point, set `DEBUG_START_SCREEN` to `1`, `2`, or `3` in `[env:giga_r1_m7_debug]` in `platformio.ini`, then build and flash it:
+
+```bash
+pio run -e giga_r1_m7_debug -t upload
+```
+
+The choice is compiled into the firmware; changing it requires reflashing. Flash `giga_r1_m7` to restore the normal screen-1 start. An invalid screen number fails the build.
+
 ## Environments
 
-`platformio.ini` defines two environments:
+`platformio.ini` defines firmware, debug, simulator, and diagnostic environments:
 
 - **`giga_r1_m7`** (default) — the full firmware: LVGL UI, display shield, LCD, pots, and keypad input.
+- **`giga_r1_m7_debug`** — the same firmware with a configurable starting screen.
 - **`i2c_scanner`** — a standalone diagnostic build with no LVGL/display dependencies, used to find I2C device addresses on the bus. Run it, read the addresses, then reflash the real firmware:
 
   ```bash
