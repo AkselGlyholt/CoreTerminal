@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ArduinoSettingsState">
+    <option name="espIdfPath" value="$USER_HOME$/esp/esp-idf" />
+    <option name="pythonPath" value="$USER_HOME$/.espressif/python_env/idf5.3_py3.9_env/bin/python" />
     <option name="activeBackend" value="arduino-cli" />
   </component>
 </project>
