@@ -19,16 +19,18 @@ lv_obj_t* alignmentScreen = nullptr;
 
 /* --- Puzzle definition --------------------------------------------
  * Each coil resonates over its own realistic band, so ranges and
- * targets differ per coil rather than sharing one 0..360 scale. */
+ * targets differ per coil rather than sharing one 0..360 scale.
+ * Targets are deliberately off-centre (~78%, ~15%, ~40% of each sweep)
+ * so the solved dials don't all point straight up. */
 struct Coil
 {
     int32_t min, max, target, start;
 };
 
 static const Coil COILS[] = {
-    {20, 80, 50, 35},
-    {100, 400, 250, 340},
-    {300, 900, 600, 480},
+    {20, 80, 67, 35},
+    {100, 400, 145, 340},
+    {300, 900, 540, 820},
 };
 static const int COIL_COUNT = sizeof(COILS) / sizeof(COILS[0]);
 
@@ -41,6 +43,10 @@ static int32_t COIL_TOL[COIL_COUNT];
 #define TONE_FREQ_MIN  220.0f
 #define TONE_FREQ_MAX  1260.0f
 
+/* How long every coil must stay in tolerance before the puzzle counts as
+ * solved, so sweeping the last knob end to end doesn't brute-force it. */
+#define SOLVE_HOLD_MS  1000
+
 /* --- Screen state -------------------------------------------------- */
 static Shell* shell = nullptr;
 static Knob* knobs[COIL_COUNT];
@@ -50,6 +56,11 @@ static lv_obj_t* statusStrip = nullptr;
 static lv_obj_t* successModal = nullptr;
 
 static bool solved = false;
+
+/* One-shot timer armed when every coil enters tolerance, paused the moment
+ * one leaves. It firing is what actually solves the puzzle. */
+static lv_timer_t* holdTimer = nullptr;
+static bool holding = false;
 
 /* Latches true the first time the puzzle is solved and never reverts -
  * `solved` above flips back to false the moment a coil drifts out of
@@ -78,10 +89,7 @@ static void recalculate()
         const int32_t off = v > COILS[i].target
                                 ? v - COILS[i].target
                                 : COILS[i].target - v;
-        const bool tight = off <= COIL_TOL[i];
-        if (!tight) allTight = false;
-
-        knob_set_aligned(knobs[i], tight, tight ? "JUSTERET" : "NUVÆRENDE");
+        if (off > COIL_TOL[i]) allTight = false;
     }
 
     float pitch = sum / (float)COIL_COUNT;
@@ -105,19 +113,34 @@ static void recalculate()
         lastToneFreq = toneFreq;
     }
 
-    /* Core stability tracks the tone: 18% floor, 42% once resonant. */
-    const int stabPct = pitch_to_stability_pct(pitch, 18, 24);
-
-    if (allTight && !solved)
+    if (allTight && !solved && !holding)
     {
-        enter_success_state();
+        holding = true;
+        lv_timer_reset(holdTimer);
+        lv_timer_resume(holdTimer);
     }
     else if (!allTight)
     {
+        holding = false;
+        lv_timer_pause(holdTimer);
+
         solved = false;
-        shell_set_stability(shell, stabPct, false,
+        for (int i = 0; i < COIL_COUNT; i++)
+        {
+            knob_set_aligned(knobs[i], false, "NUVÆRENDE");
+        }
+        /* Held flat while unsolved so it can't be read as a proximity
+         * meter - it only jumps to 42% in enter_success_state(). */
+        shell_set_stability(shell, 18, false,
                             "KERNEOVERBELASTNING", nullptr);
     }
+}
+
+static void on_hold_elapsed(lv_timer_t* t)
+{
+    lv_timer_pause(t);
+    holding = false;
+    enter_success_state();
 }
 
 static void on_knob_change(lv_event_t* e)
@@ -190,6 +213,13 @@ static void enter_success_state()
      * check), so stop it here rather than just skipping future calls. */
     tone_stop();
 
+    /* No per-coil "aligned" cue before this: the player solves by ear, so
+     * the dials only turn green together once the hold completes. */
+    for (int i = 0; i < COIL_COUNT; i++)
+    {
+        knob_set_aligned(knobs[i], true, "JUSTERET");
+    }
+
     shell_set_phase(shell, "FASE 1 FULDFØRT", "EFFEKTJUSTERING OPNÅET", true);
     shell_set_core_status(shell, "KERNESTATUS: KRITISK",
                           "GENOPRETNING I GANG", true);
@@ -211,6 +241,9 @@ void buildAlignmentScreen()
     {
         COIL_TOL[i] = coil_tolerance(COILS[i].min, COILS[i].max);
     }
+
+    holdTimer = lv_timer_create(on_hold_elapsed, SOLVE_HOLD_MS, nullptr);
+    lv_timer_pause(holdTimer);
 
     alignmentScreen = lv_obj_create(NULL);
 

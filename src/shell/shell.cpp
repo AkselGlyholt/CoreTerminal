@@ -105,9 +105,10 @@ void shell_set_stability(Shell* sh, int pct, bool ok,
     lv_obj_set_style_text_color(sh->stabValue,
                                 lv_color_hex(ok ? COL_GREEN_DIM : COL_RED_DIM), 0);
 
-    lv_obj_t* track = lv_obj_get_parent(sh->stabBar);
-    const int32_t trackW = lv_obj_get_width(track);
-    lv_obj_set_width(sh->stabBar, trackW * pct / 100);
+    /* Percent of the track rather than a pixel width read off it: on a
+     * freshly built Shell (see shell_create) the track hasn't been laid out
+     * yet, so its width reads as 0 and the bar would collapse to nothing. */
+    lv_obj_set_width(sh->stabBar, lv_pct(pct));
     lv_obj_set_style_bg_color(sh->stabBar,
                               lv_color_hex(ok ? COL_GREEN : COL_RED), 0);
     lv_obj_set_style_bg_grad_color(sh->stabBar,

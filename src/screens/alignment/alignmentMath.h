@@ -24,8 +24,4 @@ int32_t pot_raw_to_value(int32_t rawAdc, int32_t outMin, int32_t outMax);
  * linear between the two bounds. */
 unsigned int pitch_to_tone_freq(float pitch, float freqMin, float freqMax);
 
-/* Core stability percentage for a given alignment pitch: `floorPct` while
- * unresonant, rising to `floorPct + spanPct` once dead-on. */
-int pitch_to_stability_pct(float pitch, int floorPct, int spanPct);
-
 #endif /* SCREEN_ALIGNMENT_MATH_H */

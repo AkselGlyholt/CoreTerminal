@@ -55,9 +55,8 @@ static void pollSimKeys()
     static int32_t simPot[3] = {512, 512, 512};
     /* Coil i keeps whatever start value buildAlignmentScreen() authored for
      * it until the tester actually jogs it - otherwise every coil would
-     * jump to its own range midpoint on frame 1, which happens to sit near
-     * a couple of the puzzle's targets and starts the sim already
-     * half-solved instead of matching the device's real boot state. */
+     * jump to its own range midpoint on frame 1 instead of matching the
+     * device's real boot state. */
     static bool touched[3] = {false, false, false};
     static const SDL_Scancode incKeys[3] = {SDL_SCANCODE_Q, SDL_SCANCODE_W, SDL_SCANCODE_E};
     static const SDL_Scancode decKeys[3] = {SDL_SCANCODE_Z, SDL_SCANCODE_X, SDL_SCANCODE_C};

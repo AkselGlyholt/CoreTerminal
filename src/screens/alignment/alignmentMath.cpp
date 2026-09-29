@@ -16,7 +16,7 @@ int32_t coil_tolerance(int32_t lo, int32_t hi)
      * dial. The arc reports whole numbers, and a narrow enough sweep rounds
      * that fraction to less than 1, demanding an exact hit that no amount
      * of dragging reliably lands. */
-    const float ALIGN_TOLERANCE_FRAC = 4.0f / 360.0f;
+    const float ALIGN_TOLERANCE_FRAC = 12.0f / 360.0f;
     const int32_t t = (int32_t)lroundf(ALIGN_TOLERANCE_FRAC * (float)(hi - lo));
     return t < 1 ? 1 : t;
 }
@@ -54,7 +54,3 @@ unsigned int pitch_to_tone_freq(float pitch, float freqMin, float freqMax)
     return (unsigned int)lroundf(freqMin + (freqMax - freqMin) * pitch);
 }
 
-int pitch_to_stability_pct(float pitch, int floorPct, int spanPct)
-{
-    return floorPct + (int)(pitch * (float)spanPct);
-}
