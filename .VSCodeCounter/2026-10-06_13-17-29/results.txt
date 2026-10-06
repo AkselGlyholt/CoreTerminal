@@ -1,0 +1,119 @@
+Date : 2026-10-06 13:17:29
+Directory : /Users/akselglyholt/CLionProjects/untitled
+Total : 67 files,  13025 codes, 1941 comments, 1908 blanks, all 16874 lines
+
+Languages
++--------------+------------+------------+------------+------------+------------+
+| language     | files      | code       | comment    | blank      | total      |
++--------------+------------+------------+------------+------------+------------+
+| C            |          5 |      9,980 |        970 |        960 |     11,910 |
+| C++          |         51 |      2,566 |        899 |        904 |      4,369 |
+| XML          |          7 |        333 |          0 |          1 |        334 |
+| Markdown     |          1 |         68 |          0 |         27 |         95 |
+| Shell Script |          2 |         41 |         23 |         10 |         74 |
+| Ini          |          1 |         37 |         49 |          6 |         92 |
++--------------+------------+------------+------------+------------+------------+
+
+Directories
++------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                     | files      | code       | comment    | blank      | total      |
++------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                        |         67 |     13,025 |      1,941 |      1,908 |     16,874 |
+| . (Files)                                                                                |          2 |        105 |         49 |         33 |        187 |
+| .idea                                                                                    |          7 |        333 |          0 |          1 |        334 |
+| .idea (Files)                                                                            |          6 |        319 |          0 |          0 |        319 |
+| .idea/runConfigurations                                                                  |          1 |         14 |          0 |          1 |         15 |
+| include                                                                                  |          2 |        415 |        343 |        241 |        999 |
+| src                                                                                      |         56 |     12,172 |      1,549 |      1,633 |     15,354 |
+| src (Files)                                                                              |          2 |         74 |          4 |         23 |        101 |
+| src/audio                                                                                |          2 |         29 |         13 |         11 |         53 |
+| src/components                                                                           |         12 |        799 |        183 |        226 |      1,208 |
+| src/flow                                                                                 |          2 |         61 |         24 |         21 |        106 |
+| src/hardware                                                                             |          6 |         75 |         49 |         44 |        168 |
+| src/input                                                                                |          2 |         16 |         15 |          7 |         38 |
+| src/screens                                                                              |          8 |        482 |        148 |        163 |        793 |
+| src/screens/alignment                                                                    |          4 |        274 |        108 |         96 |        478 |
+| src/screens/second                                                                       |          2 |         80 |          6 |         29 |        115 |
+| src/screens/third                                                                        |          2 |        128 |         34 |         38 |        200 |
+| src/shell                                                                                |          6 |        406 |         40 |        101 |        547 |
+| src/sim                                                                                  |          3 |         71 |         34 |         22 |        127 |
+| src/state                                                                                |          2 |         17 |          7 |          6 |         30 |
+| src/theme                                                                                |          8 |     10,098 |      1,014 |        994 |     12,106 |
+| src/theme (Files)                                                                        |          2 |         83 |         28 |         25 |        136 |
+| src/theme/fonts_da                                                                       |          6 |     10,015 |        986 |        969 |     11,970 |
+| src/util                                                                                 |          3 |         44 |         18 |         15 |         77 |
++------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++------------------------------------------------------------------------------------------+--------------+------------+------------+------------+------------+
+| filename                                                                                 | language     | code       | comment    | blank      | total      |
++------------------------------------------------------------------------------------------+--------------+------------+------------+------------+------------+
+| /Users/akselglyholt/CLionProjects/untitled/.idea/arduino-settings.xml                    | XML          |          8 |          0 |          0 |          8 |
+| /Users/akselglyholt/CLionProjects/untitled/.idea/editor.xml                              | XML          |        271 |          0 |          0 |        271 |
+| /Users/akselglyholt/CLionProjects/untitled/.idea/misc.xml                                | XML          |         20 |          0 |          0 |         20 |
+| /Users/akselglyholt/CLionProjects/untitled/.idea/modules.xml                             | XML          |          8 |          0 |          0 |          8 |
+| /Users/akselglyholt/CLionProjects/untitled/.idea/runConfigurations/sim.xml               | XML          |         14 |          0 |          1 |         15 |
+| /Users/akselglyholt/CLionProjects/untitled/.idea/untitled.iml                            | XML          |          6 |          0 |          0 |          6 |
+| /Users/akselglyholt/CLionProjects/untitled/.idea/vcs.xml                                 | XML          |          6 |          0 |          0 |          6 |
+| /Users/akselglyholt/CLionProjects/untitled/README.md                                     | Markdown     |         68 |          0 |         27 |         95 |
+| /Users/akselglyholt/CLionProjects/untitled/include/lv_conf.h                             | C++          |        402 |        335 |        237 |        974 |
+| /Users/akselglyholt/CLionProjects/untitled/include/lv_conf_sim.h                         | C++          |         13 |          8 |          4 |         25 |
+| /Users/akselglyholt/CLionProjects/untitled/platformio.ini                                | Ini          |         37 |         49 |          6 |         92 |
+| /Users/akselglyholt/CLionProjects/untitled/src/audio/tone.cpp                            | C++          |         24 |         10 |          7 |         41 |
+| /Users/akselglyholt/CLionProjects/untitled/src/audio/tone.h                              | C++          |          5 |          3 |          4 |         12 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/button.cpp                     | C++          |         46 |          2 |         12 |         60 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/button.h                       | C++          |         17 |         16 |          7 |         40 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/knob.cpp                       | C++          |        230 |         36 |         67 |        333 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/knob.h                         | C++          |         39 |         25 |         14 |         78 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/numberInput.cpp                | C++          |         76 |          2 |         19 |         97 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/numberInput.h                  | C++          |         26 |         26 |         11 |         63 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/panel.cpp                      | C++          |        118 |          5 |         21 |        144 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/panel.h                        | C++          |         31 |         24 |         12 |         67 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/statusItem.cpp                 | C++          |         72 |          2 |         14 |         88 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/statusItem.h                   | C++          |         20 |         19 |         10 |         49 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/waveform.cpp                   | C++          |         99 |          8 |         29 |        136 |
+| /Users/akselglyholt/CLionProjects/untitled/src/components/waveform.h                     | C++          |         25 |         18 |         10 |         53 |
+| /Users/akselglyholt/CLionProjects/untitled/src/flow/flow.cpp                             | C++          |         54 |         10 |         14 |         78 |
+| /Users/akselglyholt/CLionProjects/untitled/src/flow/flow.h                               | C++          |          7 |         14 |          7 |         28 |
+| /Users/akselglyholt/CLionProjects/untitled/src/hardware/leds.cpp                         | C++          |         23 |          2 |          9 |         34 |
+| /Users/akselglyholt/CLionProjects/untitled/src/hardware/leds.h                           | C++          |          6 |          7 |          6 |         19 |
+| /Users/akselglyholt/CLionProjects/untitled/src/hardware/link.cpp                         | C++          |         25 |          0 |         11 |         36 |
+| /Users/akselglyholt/CLionProjects/untitled/src/hardware/link.h                           | C++          |          6 |         19 |          6 |         31 |
+| /Users/akselglyholt/CLionProjects/untitled/src/hardware/lock.cpp                         | C++          |         10 |          6 |          6 |         22 |
+| /Users/akselglyholt/CLionProjects/untitled/src/hardware/lock.h                           | C++          |          5 |         15 |          6 |         26 |
+| /Users/akselglyholt/CLionProjects/untitled/src/i2c_scanner.cpp                           | C++          |         30 |          0 |          8 |         38 |
+| /Users/akselglyholt/CLionProjects/untitled/src/input/pots.cpp                            | C++          |         11 |         13 |          3 |         27 |
+| /Users/akselglyholt/CLionProjects/untitled/src/input/pots.h                              | C++          |          5 |          2 |          4 |         11 |
+| /Users/akselglyholt/CLionProjects/untitled/src/main.cpp                                  | C++          |         44 |          4 |         15 |         63 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/alignment/alignmentMath.cpp       | C++          |         28 |         18 |         11 |         57 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/alignment/alignmentMath.h         | C++          |          8 |         12 |          8 |         28 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/alignment/alignmentScreen.cpp     | C++          |        228 |         65 |         69 |        362 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/alignment/alignmentScreen.h       | C++          |         10 |         13 |          8 |         31 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/second/secondScreen.cpp           | C++          |         72 |          4 |         22 |         98 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/second/secondScreen.h             | C++          |          8 |          2 |          7 |         17 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/third/thirdScreen.cpp             | C++          |        118 |         26 |         30 |        174 |
+| /Users/akselglyholt/CLionProjects/untitled/src/screens/third/thirdScreen.h               | C++          |         10 |          8 |          8 |         26 |
+| /Users/akselglyholt/CLionProjects/untitled/src/shell/bottomBar.cpp                       | C++          |         51 |          1 |         13 |         65 |
+| /Users/akselglyholt/CLionProjects/untitled/src/shell/shell.cpp                           | C++          |        124 |         11 |         31 |        166 |
+| /Users/akselglyholt/CLionProjects/untitled/src/shell/shell.h                             | C++          |         42 |          6 |         10 |         58 |
+| /Users/akselglyholt/CLionProjects/untitled/src/shell/shellInternal.h                     | C++          |          7 |          3 |          5 |         15 |
+| /Users/akselglyholt/CLionProjects/untitled/src/shell/sidebar.cpp                         | C++          |        119 |          9 |         26 |        154 |
+| /Users/akselglyholt/CLionProjects/untitled/src/shell/topBar.cpp                          | C++          |         63 |         10 |         16 |         89 |
+| /Users/akselglyholt/CLionProjects/untitled/src/sim/main_sim.cpp                          | C++          |         58 |         25 |         17 |        100 |
+| /Users/akselglyholt/CLionProjects/untitled/src/sim/run_sim.sh                            | Shell Script |          6 |          7 |          1 |         14 |
+| /Users/akselglyholt/CLionProjects/untitled/src/sim/tone_stub.cpp                         | C++          |          7 |          2 |          4 |         13 |
+| /Users/akselglyholt/CLionProjects/untitled/src/state/reactor.cpp                         | C++          |          6 |          0 |          2 |          8 |
+| /Users/akselglyholt/CLionProjects/untitled/src/state/reactor.h                           | C++          |         11 |          7 |          4 |         22 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/fonts_da.h                          | C++          |         15 |          8 |          6 |         29 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/fonts_da/generate.sh                | Shell Script |         35 |         16 |          9 |         60 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/fonts_da/lv_font_montserrat_10_da.c | C            |      1,334 |        194 |        192 |      1,720 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/fonts_da/lv_font_montserrat_12_da.c | C            |      1,609 |        194 |        192 |      1,995 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/fonts_da/lv_font_montserrat_14_da.c | C            |      1,896 |        194 |        192 |      2,282 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/fonts_da/lv_font_montserrat_16_da.c | C            |      2,177 |        194 |        192 |      2,563 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/fonts_da/lv_font_montserrat_20_da.c | C            |      2,964 |        194 |        192 |      3,350 |
+| /Users/akselglyholt/CLionProjects/untitled/src/theme/tokens.h                            | C++          |         68 |         20 |         19 |        107 |
+| /Users/akselglyholt/CLionProjects/untitled/src/util/comboLock.cpp                        | C++          |         16 |          3 |          4 |         23 |
+| /Users/akselglyholt/CLionProjects/untitled/src/util/comboLock.h                          | C++          |         12 |         10 |          6 |         28 |
+| /Users/akselglyholt/CLionProjects/untitled/src/util/math.h                               | C++          |         16 |          5 |          5 |         26 |
+| Total                                                                                    |              |     13,025 |      1,941 |      1,908 |     16,874 |
++------------------------------------------------------------------------------------------+--------------+------------+------------+------------+------------+

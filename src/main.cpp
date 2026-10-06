@@ -18,6 +18,21 @@ Arduino_H7_Video Display(SCREEN_W, SCREEN_H, GigaDisplayShield);
  * draw into, so the UI is never built and loop() must not pump LVGL either. */
 static bool uiReady = false;
 
+/* Keypad 'D': start the whole run over, same as the board's reset button,
+ * so every screen, puzzle and LED is back to its boot state. Lives here, not
+ * in flow.cpp, because the sim shares flow.cpp and has no NVIC.
+ *
+ * Locks explicitly first instead of trusting setup()'s lock_init(): the TX
+ * pin can glitch during reset and garble that boot-time line. link_send()
+ * returns with the '\n' still on the wire (~1ms at 9600), so wait it out or
+ * the reset cuts the line short. */
+[[noreturn]] static void restart()
+{
+    lock_unlock(false);
+    delay(3);
+    NVIC_SystemReset();
+}
+
 void setup()
 {
     if (Display.begin() != 0)
@@ -52,6 +67,7 @@ void loop()
     {
         for (int key = link_read(); key >= 0; key = link_read())
         {
+            if (key == 'D') restart();
             flow_handle_key(static_cast<char>(key));
         }
 

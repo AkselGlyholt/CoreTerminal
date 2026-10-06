@@ -25,12 +25,15 @@ lv_obj_t* alignmentScreen = nullptr;
 struct Coil
 {
     int32_t min, max, target, start;
+    /* Pinned to its target and ignores its pot, so it always counts as
+     * aligned. For running the puzzle with a defective pot. */
+    bool fixed;
 };
 
 static const Coil COILS[] = {
-    {20, 80, 67, 35},
-    {100, 400, 145, 340},
-    {300, 900, 540, 820},
+    {20, 80, 67, 35, false},
+    {100, 400, 145, 340, false},
+    {300, 900, 540, 820, true}, /* A2 pot is defective */
 };
 static const int COIL_COUNT = sizeof(COILS) / sizeof(COILS[0]);
 
@@ -82,7 +85,7 @@ static void recalculate()
 
     for (int i = 0; i < COIL_COUNT; i++)
     {
-        const int32_t v = knob_get_value(knobs[i]);
+        const int32_t v = COILS[i].fixed ? COILS[i].target : knob_get_value(knobs[i]);
         const float alignment = coil_alignment(v, COILS[i].target, COILS[i].min, COILS[i].max);
         sum += alignment;
 
@@ -156,7 +159,7 @@ static void on_knob_change(lv_event_t* e)
 
 void alignmentScreen_setKnobFromPot(int idx, int32_t rawAdc)
 {
-    if (idx < 0 || idx >= COIL_COUNT) return;
+    if (idx < 0 || idx >= COIL_COUNT || COILS[idx].fixed) return;
 
     const int32_t v = pot_raw_to_value(rawAdc, COILS[idx].min, COILS[idx].max);
 
@@ -272,7 +275,7 @@ void buildAlignmentScreen()
         kc.h = knobH;
         kc.min = COILS[i].min;
         kc.max = COILS[i].max;
-        kc.value = COILS[i].start;
+        kc.value = COILS[i].fixed ? COILS[i].target : COILS[i].start;
         kc.unit = "Hz";
         kc.on_change = on_knob_change;
 
@@ -346,7 +349,9 @@ void alignmentScreen_update(uint32_t now)
 
     alignmentScreen_setKnobFromPot(0, readPotAveraged(A0));
     alignmentScreen_setKnobFromPot(1, readPotAveraged(A1));
-    alignmentScreen_setKnobFromPot(2, readPotAveraged(A2));
+    /* Third pot is defective - disabled until it's replaced (coil 3 is
+     * `fixed` in COILS meanwhile). */
+    // alignmentScreen_setKnobFromPot(2, readPotAveraged(A2));
 }
 
 #else

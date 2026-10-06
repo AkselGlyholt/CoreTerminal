@@ -3,7 +3,7 @@
 #include "Arduino.h"
 #include "mbed.h"
 
-#define TONE_PIN 13
+#define TONE_PIN 11
 
 /* Arduino's tone()/Tone (Tone.cpp) tears down and reallocates its
  * DigitalOut+Ticker pair on every call - and leaks the old DigitalOut,

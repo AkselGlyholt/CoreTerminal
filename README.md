@@ -8,7 +8,7 @@ A PlatformIO firmware project for the Arduino GIGA R1 + GIGA Display Shield. It 
 - Arduino GIGA Display Shield
 - 16x2 I2C LCD at address `0x27` (`LiquidCrystal_I2C`)
 - 3 potentiometers on `A0`, `A1`, `A2`
-- A second Arduino (Uno) with a matrix keypad attached, wired to the GIGA's `Serial1` (9600 baud). The Uno runs the `Keypad` library locally and forwards key presses as single ASCII characters — the alignment screen advances to the second screen on `'A'` once the puzzle is solved. The Uno's own sketch isn't part of this repo.
+- A second Arduino (Uno) with a matrix keypad attached, wired to the GIGA's `Serial1` (9600 baud). The Uno runs the `Keypad` library locally and forwards key presses as single ASCII characters — the alignment screen advances to the second screen on `'A'` once the puzzle is solved, and `'D'` restarts the GIGA from the beginning at any point (relocks the lock and resets every screen). The Uno's own sketch isn't part of this repo.
 - An 8-bit shift register (e.g. 74HC595) driving 8 LEDs, wired to data pin 7, clock pin 5, and latch pin 6. Used by the phase 3 screen's light-chase puzzle.
 - USB cable for flashing/serial monitor
 
